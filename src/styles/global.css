@@ -1,5 +1,69 @@
 @import 'tailwindcss';
 
-/* Brand tokens (colors, fonts, spacing) go here, e.g. --color-brand: #...; */
+/*
+ * Tailwind's Preflight already resets margins/padding, box-sizing, images,
+ * links, lists, headings and form-control fonts. Only add what it doesn't cover.
+ */
+
 @theme {
+  /* Fonts — variables come from the Fonts API (astro.config.mjs) and already include fallbacks */
+  --font-serif: var(--font-cormorant);
+  --font-sans: var(--font-inter);
+
+  /* Brand colours */
+  --color-ink: #1c1c1c;
+  --color-muted: #7a7a7a;
+  --color-line: #e6e3de;
+  --color-bg: #fbfaf8;
+  --color-accent: #8a7a63;
+}
+
+@layer base {
+  html {
+    /* Keep anchor targets clear of the sticky header (76px) */
+    scroll-padding-top: 76px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    @apply bg-bg font-sans leading-[1.7] font-light text-ink antialiased;
+    min-height: 100dvh;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+
+  ::selection {
+    @apply bg-accent text-white;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
