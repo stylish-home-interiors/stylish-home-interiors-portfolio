@@ -1,0 +1,16 @@
+---
+import { Image } from 'astro:assets';
+import whatsappIcon from '@/assets/whatsapp.png';
+---
+
+{/* TODO: change this <div> to an <a> once the WhatsApp link is ready. */}
+<div class="fixed right-5 bottom-5 z-20 grid size-15 place-items-center rounded-full bg-whatsapp shadow-floating">
+  <Image
+    src={whatsappIcon}
+    alt="WhatsApp"
+    width={34}
+    densities={[1, 2, 3]}
+    loading="eager"
+    class="size-8.5 object-contain"
+  />
+</div>

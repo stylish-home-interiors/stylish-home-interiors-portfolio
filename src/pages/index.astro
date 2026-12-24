@@ -1,7 +1,21 @@
 ---
+import { NAV_LINKS, SITE_NAME } from '@/config/site';
 import Layout from '@/layouts/Layout.astro';
 ---
 
-<Layout title="Astro">
-  <h1 class="p-4 text-3xl font-bold md:text-5xl">Astro</h1>
+<Layout title={SITE_NAME}>
+  <main>
+    {/* Placeholder sections so the header links have targets; replace with real content. */}
+    {NAV_LINKS.map(({ id, label }, index) => {
+      const Heading = index === 0 ? 'h1' : 'h2';
+      return (
+        <section
+          id={id}
+          class="grid min-h-[calc(100dvh-76px)] place-items-center border-b border-line px-5"
+        >
+          <Heading class="font-serif text-5xl">{label}</Heading>
+        </section>
+      );
+    })}
+  </main>
 </Layout>
