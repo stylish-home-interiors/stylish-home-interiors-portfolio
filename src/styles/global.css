@@ -29,10 +29,12 @@
 
   /* Themed colours — light-dark(light value, dark value) */
   --color-ink: light-dark(#1c1c1c, #ece9e4);
-  --color-muted: light-dark(#7a7a7a, #a39e96);
-  --color-line: light-dark(#e6e3de, #2e2b28);
-  --color-bg: light-dark(#fbfaf8, #141312);
+  --color-muted: light-dark(#5f5a50, #a39e96);
+  --color-line: light-dark(#ddd1bd, #2e2b28);
+  --color-bg: light-dark(#f2e9da, #141312);
+  --color-brand: light-dark(#26432b, #9dbfa3); /* logo green */
   --color-accent: light-dark(#8a7a63, #b9a888);
+  --color-icon: light-dark(#7d7566, #a39e96);
   --color-placeholder: light-dark(#eeeeee, #262422);
 
   /* Fixed colours — always-dark areas (contact, lightbox), same in both themes */
@@ -43,6 +45,7 @@
   --color-on-dark-muted: #aaaaaa;
   --color-on-dark-subtle: #777777;
   --color-line-dark: #333333;
+  --color-whatsapp: #25d366;
 
   /* Layout — other spacing uses Tailwind's default scale (1 unit = 4px) */
   --spacing-section: 110px;
@@ -52,6 +55,10 @@
   /* Letter spacing */
   --tracking-label: 3px;
   --tracking-eyebrow: 5px;
+
+  /* Shadows — sticky header and floating WhatsApp button */
+  --shadow-header: 0 4px 20px rgb(28 28 28 / 0.07);
+  --shadow-floating: 0 4px 12px rgb(28 28 28 / 0.2);
 }
 
 @layer base {
@@ -109,6 +116,7 @@
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      transition-delay: 0s !important;
     }
   }
 }
