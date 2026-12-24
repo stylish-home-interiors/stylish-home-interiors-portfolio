@@ -1,6 +1,23 @@
 @import 'tailwindcss';
 
 /*
+ * Theme: follows the system setting by default. Set data-theme="light" or
+ * data-theme="dark" on <html> to force one. Themed colours below switch on
+ * their own, so `dark:` is only needed for one-off tweaks.
+ */
+@custom-variant dark {
+  &:where([data-theme='dark'], [data-theme='dark'] *) {
+    @slot;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme='light']), :root:not([data-theme='light']) *) {
+      @slot;
+    }
+  }
+}
+
+/*
  * Tailwind's Preflight already resets margins/padding, box-sizing, images,
  * links, lists, headings and form-control fonts. Only add what it doesn't cover.
  */
@@ -10,18 +27,46 @@
   --font-serif: var(--font-cormorant);
   --font-sans: var(--font-inter);
 
-  /* Brand colours */
-  --color-ink: #1c1c1c;
-  --color-muted: #7a7a7a;
-  --color-line: #e6e3de;
-  --color-bg: #fbfaf8;
-  --color-accent: #8a7a63;
+  /* Themed colours — light-dark(light value, dark value) */
+  --color-ink: light-dark(#1c1c1c, #ece9e4);
+  --color-muted: light-dark(#7a7a7a, #a39e96);
+  --color-line: light-dark(#e6e3de, #2e2b28);
+  --color-bg: light-dark(#fbfaf8, #141312);
+  --color-accent: light-dark(#8a7a63, #b9a888);
+  --color-placeholder: light-dark(#eeeeee, #262422);
+
+  /* Fixed colours — always-dark areas (contact, lightbox), same in both themes */
+  --color-surface-dark: #1c1c1c;
+  --color-overlay: #0f0f0f;
+  --color-accent-light: #b9a888;
+  --color-on-dark: #e9e6e1;
+  --color-on-dark-muted: #aaaaaa;
+  --color-on-dark-subtle: #777777;
+  --color-line-dark: #333333;
+
+  /* Layout — other spacing uses Tailwind's default scale (1 unit = 4px) */
+  --spacing-section: 110px;
+  --spacing-header: 76px;
+  --container-site: 1240px;
+
+  /* Letter spacing */
+  --tracking-label: 3px;
+  --tracking-eyebrow: 5px;
 }
 
 @layer base {
   html {
-    /* Keep anchor targets clear of the sticky header (76px) */
-    scroll-padding-top: 76px;
+    color-scheme: light dark;
+    /* Keep anchor targets clear of the sticky header */
+    scroll-padding-top: var(--spacing-header);
+  }
+
+  html[data-theme='light'] {
+    color-scheme: light;
+  }
+
+  html[data-theme='dark'] {
+    color-scheme: dark;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -54,7 +99,7 @@
   }
 
   ::selection {
-    @apply bg-accent text-white;
+    @apply bg-accent text-bg;
   }
 
   @media (prefers-reduced-motion: reduce) {
