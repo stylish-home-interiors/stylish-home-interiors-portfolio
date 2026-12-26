@@ -1,0 +1,147 @@
+---
+import { Image } from 'astro:assets';
+import logoMark from '@/assets/logo-mark.png';
+import logoText from '@/assets/logo-text.png';
+import SocialIcons from '@/components/SocialIcons.astro';
+import { NAV_LINKS, SITE_NAME } from '@/config/site';
+
+const { pathname } = Astro.url;
+
+/** Sub-pages such as /portfolio/kitchen also highlight their parent link. */
+const isCurrent = (href: string) =>
+  href === '/' ? pathname === '/' : `${pathname}/`.startsWith(`${href}/`);
+---
+
+<header
+  id="site-header"
+  class="group [view-transition-name:site-header] sticky top-0 z-10 border-b-2 border-line bg-bg/92 shadow-header backdrop-blur-sm"
+>
+  <div class="mx-auto flex h-19 max-w-480 items-center px-5 sm:px-8 lg:grid lg:px-12 lg:grid-cols-[1fr_auto_1fr]">
+    <a href="/" aria-label={`${SITE_NAME}, home`} class="mr-auto flex items-center gap-2">
+      {/* Decorative: the link's aria-label already names the site. */}
+      <Image
+        src={logoMark}
+        alt=""
+        height={60}
+        densities={[1, 2, 3]}
+        quality="max"
+        loading="eager"
+        decoding="sync"
+        class="h-15 w-auto"
+      />
+      <Image
+        src={logoText}
+        alt=""
+        height={56}
+        densities={[1, 2, 3]}
+        quality="max"
+        loading="eager"
+        decoding="sync"
+        class="h-14 w-auto"
+      />
+    </a>
+
+    <button
+      id="menu-toggle"
+      type="button"
+      aria-label="Menu"
+      aria-expanded="false"
+      aria-controls="site-menu"
+      class="order-last -mr-3 grid size-11 cursor-pointer place-items-center sm:ml-2 lg:hidden"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        class="size-6"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path
+          class="origin-center -translate-y-1 transition-[translate,rotate] duration-300 group-data-open:translate-y-0 group-data-open:rotate-45"
+          d="M3 12h18"
+        ></path>
+        <path
+          class="origin-center translate-y-1 transition-[translate,rotate] duration-300 group-data-open:translate-y-0 group-data-open:-rotate-45"
+          d="M3 12h18"
+        ></path>
+      </svg>
+    </button>
+
+    {/* One menu for all sizes: a dropdown panel below `lg`, an inline row from `lg` up. */}
+    <div
+      id="site-menu"
+      class="max-lg:invisible max-lg:absolute max-lg:inset-x-0 max-lg:top-full max-lg:max-h-[calc(100dvh-76px)] max-lg:overflow-y-auto max-lg:border-b-2 max-lg:shadow-header max-lg:border-line max-lg:bg-bg max-lg:px-5 max-lg:py-4 max-lg:[clip-path:inset(0_0_100%_0)] max-lg:transition-[clip-path,visibility] max-lg:ease-out max-lg:duration-300 max-lg:group-data-open:visible max-lg:group-data-open:[clip-path:inset(0_0_-32px_0)] sm:max-lg:px-8"
+    >
+      <nav aria-label="Main">
+        <ul class="flex flex-col lg:flex-row lg:gap-10">
+          {NAV_LINKS.map(({ href, label }, index) => (
+            <li class="menu-item" style={`--i: ${index}`}>
+              <a
+                href={href}
+                aria-current={isCurrent(href) ? 'page' : undefined}
+                class="block py-3 text-xs font-normal tracking-[3px] text-muted uppercase transition-colors duration-300 hover:text-brand aria-[current]:text-brand aria-[current]:[-webkit-text-stroke:0.5px_currentColor]"
+              >
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div
+        class="menu-item mt-3 border-t border-line pt-3 sm:hidden"
+        style={`--i: ${NAV_LINKS.length}`}
+      >
+        <SocialIcons class="-ml-1.75" />
+      </div>
+    </div>
+
+    <SocialIcons class="-mr-1.75 justify-end max-lg:mr-0 max-sm:hidden" />
+  </div>
+</header>
+
+<style>
+  /* Dropdown menu (below `lg`): items appear one after another on open, and leave together on close. */
+  @media (width < 64rem) {
+    .menu-item {
+      opacity: 0;
+      translate: 0 -8px;
+      transition:
+        opacity 250ms ease-out,
+        translate 250ms ease-out;
+    }
+
+    [data-open] .menu-item {
+      opacity: 1;
+      translate: 0;
+      transition-delay: calc(60ms + var(--i) * 40ms);
+    }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('#site-header');
+  const toggle = document.querySelector<HTMLButtonElement>('#menu-toggle');
+  const menu = document.querySelector<HTMLElement>('#site-menu');
+
+  if (header && toggle && menu) {
+    const setOpen = (open: boolean) => {
+      header.toggleAttribute('data-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+    };
+
+    toggle.addEventListener('click', () => setOpen(!header.hasAttribute('data-open')));
+
+    document.addEventListener('click', ({ target }) => {
+      if (!(target instanceof Element)) return;
+      if (!header.contains(target) || target.closest('a')) setOpen(false);
+    });
+
+    document.addEventListener('keydown', ({ key }) => {
+      if (key !== 'Escape' || !header.hasAttribute('data-open')) return;
+      setOpen(false);
+      toggle.focus();
+    });
+  }
+</script>

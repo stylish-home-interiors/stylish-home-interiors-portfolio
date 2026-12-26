@@ -1,0 +1,40 @@
+---
+import { Font } from 'astro:assets';
+import Header from '@/components/Header.astro';
+import WhatsAppButton from '@/components/WhatsAppButton.astro';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+{/* Light theme only for now: the dark green logo is unreadable on the dark background. */}
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <!-- Preload only the above-the-fold weights: body text (Inter 300), the header menu (Inter 400) and the page heading (Cormorant 400) -->
+    <Font
+      cssVariable="--font-inter"
+      preload={[
+        { weight: 300, style: 'normal' },
+        { weight: 400, style: 'normal' },
+      ]}
+    />
+    <Font cssVariable="--font-cormorant" preload={[{ weight: 400, style: 'normal' }]} />
+  </head>
+  <body>
+    <Header />
+    <slot />
+    <WhatsAppButton />
+  </body>
+</html>

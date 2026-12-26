@@ -1,0 +1,31 @@
+---
+import { Image } from 'astro:assets';
+import whatsappIcon from '@/assets/whatsapp.png';
+import { WHATSAPP_URL } from '@/config/site';
+
+// A plain <div> until the WhatsApp number is set in src/config/site.ts.
+const Tag = WHATSAPP_URL ? 'a' : 'div';
+const linkProps = WHATSAPP_URL
+  ? {
+      href: WHATSAPP_URL,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      'aria-label': 'Chat on WhatsApp (opens in a new tab)',
+    }
+  : {};
+---
+
+<Tag
+  class="[view-transition-name:whatsapp-button] fixed right-5 bottom-5 z-20 grid size-15 place-items-center rounded-full bg-whatsapp shadow-floating"
+  {...linkProps}
+>
+  <Image
+    src={whatsappIcon}
+    alt="WhatsApp"
+    width={34}
+    densities={[1, 2, 3]}
+    loading="eager"
+    decoding="sync"
+    class="size-8.5 object-contain"
+  />
+</Tag>
