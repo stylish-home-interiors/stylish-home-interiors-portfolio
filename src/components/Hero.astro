@@ -1,0 +1,44 @@
+---
+import { Picture } from 'astro:assets';
+// TODO: stock photo from Unsplash; replace src/assets/hero.jpg with a photo of a real project.
+import heroImage from '@/assets/hero.jpg';
+import { SERVICES } from '@/config/site';
+---
+
+<section class="mx-auto grid max-w-480 items-center gap-10 px-5 py-10 sm:px-8 sm:py-14 lg:min-h-[calc(100dvh-var(--spacing-header))] lg:grid-cols-2 lg:gap-16 lg:px-12 lg:py-8">
+  <div class="max-lg:text-center">
+    {/* On phones the last service sits on its own line, so its separator dot is hidden there. */}
+    <ul class="mb-5 flex flex-wrap gap-y-1 text-[11px] font-normal tracking-[1.5px] text-brand uppercase max-lg:justify-center sm:text-xs sm:tracking-label lg:mb-6 lg:text-[11px] lg:tracking-[1.5px] xl:text-xs xl:tracking-label">
+      {SERVICES.map((service) => (
+        <li class="whitespace-nowrap not-first:before:mx-2 not-first:before:content-['·'] max-sm:last:basis-full max-sm:last:before:hidden">
+          {service}
+        </li>
+      ))}
+    </ul>
+    <h1 class="font-serif text-[clamp(2.5rem,4.1vw,5rem)] leading-[1.1]">
+      <span class="block">Designing Dreams.</span>
+      <span class="block">Creating Timeless Spaces.</span>
+    </h1>
+    <p class="mt-6 max-w-xl text-base text-muted max-lg:mx-auto sm:text-lg lg:mt-8">
+      From thoughtful planning to flawless execution, we bring your vision to life with elegant,
+      functional and personalized interior design solutions.
+    </p>
+    <a
+      href="/contact"
+      class="mt-8 inline-block bg-brand px-8 py-3.5 text-xs font-normal tracking-label text-bg uppercase transition-colors duration-300 hover:bg-ink lg:mt-10"
+    >
+      Contact us
+    </a>
+  </div>
+
+  {/* From `lg` the photo is cropped to a set height, so `sizes` also allows for its uncropped 4:3 width. */}
+  <Picture
+    src={heroImage}
+    alt="Sunlit living room with a tan leather sofa, white armchairs, a round wooden table and tall green plants"
+    formats={['avif', 'webp']}
+    widths={[480, 768, 1080, 1440, 2000]}
+    sizes="(width >= 64rem) max(46vw, min(96vh, 1067px)), 94vw"
+    priority
+    class="aspect-4/3 w-full object-cover lg:aspect-auto lg:h-[min(72dvh,50rem)]"
+  />
+</section>

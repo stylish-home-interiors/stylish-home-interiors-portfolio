@@ -1,21 +1,14 @@
 ---
-import { NAV_LINKS, SITE_NAME } from '@/config/site';
+import Hero from '@/components/Hero.astro';
+import { SITE_NAME } from '@/config/site';
 import Layout from '@/layouts/Layout.astro';
 ---
 
-<Layout title={SITE_NAME}>
+<Layout
+  title={SITE_NAME}
+  description="Elegant, functional and personalized interior design solutions, from thoughtful planning to flawless execution."
+>
   <main>
-    {/* Placeholder sections so the header links have targets; replace with real content. */}
-    {NAV_LINKS.map(({ id, label }, index) => {
-      const Heading = index === 0 ? 'h1' : 'h2';
-      return (
-        <section
-          id={id}
-          class="grid min-h-[calc(100dvh-76px)] place-items-center border-b border-line px-5"
-        >
-          <Heading class="font-serif text-5xl">{label}</Heading>
-        </section>
-      );
-    })}
+    <Hero />
   </main>
 </Layout>

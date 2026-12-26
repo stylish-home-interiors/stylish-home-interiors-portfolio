@@ -1,0 +1,83 @@
+---
+import ContactForm from '@/components/ContactForm.astro';
+import SocialIcons from '@/components/SocialIcons.astro';
+import { CONTACT, SITE_NAME } from '@/config/site';
+import Layout from '@/layouts/Layout.astro';
+
+const { address, phone, email } = CONTACT;
+
+/** `icon` is the path data of a 24x24 outline icon. */
+const DETAILS: { label: string; value: string; icon: string; href?: string }[] = [
+  {
+    label: 'Address',
+    value: address,
+    icon: 'M12 21.5s7-6.2 7-11.5a7 7 0 1 0-14 0c0 5.3 7 11.5 7 11.5zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+  },
+  {
+    label: 'Mobile number',
+    value: phone,
+    icon: 'M8.5 2.5h7a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zM11 18.5h2',
+    href: `tel:${phone.replace(/[^+\d]/g, '')}`,
+  },
+  {
+    label: 'Email',
+    value: email,
+    icon: 'M4.5 5h15a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 6.5l9 6.5 9-6.5',
+    href: `mailto:${email}`,
+  },
+];
+---
+
+<Layout
+  title={`Contact | ${SITE_NAME}`}
+  description={`Contact ${SITE_NAME} to talk about space planning, modular kitchens and 3D visuals for your home.`}
+>
+  <main class="mx-auto grid max-w-5xl content-center gap-8 px-5 py-8 sm:px-8 lg:min-h-[calc(100dvh-var(--spacing-header))] lg:gap-10 lg:py-6">
+    <header class="text-center">
+      <h1 class="font-serif text-4xl leading-[1.1] lg:text-5xl">Contact us</h1>
+      <p class="mt-2 text-balance text-muted">
+        Tell us what you have in mind and we will help you plan the next step.
+      </p>
+    </header>
+
+    <div class="grid gap-8 lg:grid-cols-2 lg:gap-16">
+      <div>
+        <dl class="grid gap-5">
+          {DETAILS.map(({ label, value, icon, href }) => (
+            <div class="grid grid-cols-[auto_1fr] gap-x-4">
+              <dt class="col-span-2 grid grid-cols-subgrid items-center text-sm font-normal text-muted">
+                <svg
+                  viewBox="0 0 24 24"
+                  class="size-6 text-brand"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d={icon} />
+                </svg>
+                {label}
+              </dt>
+              <dd class="col-start-2 leading-normal wrap-anywhere whitespace-pre-line">
+                {!value && <span class="text-muted">Coming soon</span>}
+                {value && href && (
+                  <a href={href} class="transition-colors duration-300 hover:text-brand">
+                    {value}
+                  </a>
+                )}
+                {value && !href && value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        <h2 class="mt-6 border-t border-line pt-5 text-sm font-normal text-muted">Follow us</h2>
+        <SocialIcons class="mt-1 -ml-1.75" />
+      </div>
+
+      <ContactForm />
+    </div>
+  </main>
+</Layout>

@@ -27,6 +27,8 @@ export default defineConfig({
       fallbacks: ['sans-serif'],
     },
   ],
+  // Load a page when its link is hovered or focused, so moving between pages feels instant.
+  prefetch: { prefetchAll: true },
   vite: {
     plugins: [tailwindcss()],
   },

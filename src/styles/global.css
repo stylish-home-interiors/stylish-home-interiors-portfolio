@@ -49,7 +49,7 @@
 
   /* Layout — other spacing uses Tailwind's default scale (1 unit = 4px) */
   --spacing-section: 110px;
-  --spacing-header: 76px;
+  --spacing-header: 78px; /* 76px bar + 2px border */
   --container-site: 1240px;
 
   /* Letter spacing */
@@ -59,6 +59,20 @@
   /* Shadows — sticky header and floating WhatsApp button */
   --shadow-header: 0 4px 20px rgb(28 28 28 / 0.07);
   --shadow-floating: 0 4px 12px rgb(28 28 28 / 0.2);
+}
+
+/*
+ * Moving between pages: fade the content softly. The header and WhatsApp button have their
+ * own view-transition-name, so they stay still. Unsupported browsers just switch pages.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 200ms;
+  }
 }
 
 @layer base {

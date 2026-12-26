@@ -4,14 +4,20 @@ import logoMark from '@/assets/logo-mark.png';
 import logoText from '@/assets/logo-text.png';
 import SocialIcons from '@/components/SocialIcons.astro';
 import { NAV_LINKS, SITE_NAME } from '@/config/site';
+
+const { pathname } = Astro.url;
+
+/** Sub-pages such as /portfolio/kitchen also highlight their parent link. */
+const isCurrent = (href: string) =>
+  href === '/' ? pathname === '/' : `${pathname}/`.startsWith(`${href}/`);
 ---
 
 <header
   id="site-header"
-  class="group sticky top-0 z-10 border-b-2 border-line bg-bg/92 shadow-header backdrop-blur-sm"
+  class="group [view-transition-name:site-header] sticky top-0 z-10 border-b-2 border-line bg-bg/92 shadow-header backdrop-blur-sm"
 >
   <div class="mx-auto flex h-19 max-w-480 items-center px-5 sm:px-8 lg:grid lg:px-12 lg:grid-cols-[1fr_auto_1fr]">
-    <a href="/#home" aria-label={`${SITE_NAME}, home`} class="mr-auto flex items-center gap-2">
+    <a href="/" aria-label={`${SITE_NAME}, home`} class="mr-auto flex items-center gap-2">
       {/* Decorative: the link's aria-label already names the site. */}
       <Image
         src={logoMark}
@@ -20,6 +26,7 @@ import { NAV_LINKS, SITE_NAME } from '@/config/site';
         densities={[1, 2, 3]}
         quality="max"
         loading="eager"
+        decoding="sync"
         class="h-15 w-auto"
       />
       <Image
@@ -29,6 +36,7 @@ import { NAV_LINKS, SITE_NAME } from '@/config/site';
         densities={[1, 2, 3]}
         quality="max"
         loading="eager"
+        decoding="sync"
         class="h-14 w-auto"
       />
     </a>
@@ -68,12 +76,11 @@ import { NAV_LINKS, SITE_NAME } from '@/config/site';
     >
       <nav aria-label="Main">
         <ul class="flex flex-col lg:flex-row lg:gap-10">
-          {NAV_LINKS.map(({ id, label }, index) => (
+          {NAV_LINKS.map(({ href, label }, index) => (
             <li class="menu-item" style={`--i: ${index}`}>
               <a
-                href={`/#${id}`}
-                data-nav-link={id}
-                aria-current={index === 0 ? 'location' : undefined}
+                href={href}
+                aria-current={isCurrent(href) ? 'page' : undefined}
                 class="block py-3 text-xs font-normal tracking-[3px] text-muted uppercase transition-colors duration-300 hover:text-brand aria-[current]:text-brand aria-[current]:[-webkit-text-stroke:0.5px_currentColor]"
               >
                 {label}
@@ -117,7 +124,6 @@ import { NAV_LINKS, SITE_NAME } from '@/config/site';
   const header = document.querySelector<HTMLElement>('#site-header');
   const toggle = document.querySelector<HTMLButtonElement>('#menu-toggle');
   const menu = document.querySelector<HTMLElement>('#site-menu');
-  const links = document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]');
 
   if (header && toggle && menu) {
     const setOpen = (open: boolean) => {
@@ -138,25 +144,4 @@ import { NAV_LINKS, SITE_NAME } from '@/config/site';
       toggle.focus();
     });
   }
-
-  // Highlight the link of the section crossing a line 40% down the viewport.
-  const observer = new IntersectionObserver(
-    (entries) => {
-      const current = entries.find((entry) => entry.isIntersecting);
-      if (!current) return;
-      links.forEach((link) => {
-        if (link.dataset.navLink === current.target.id) {
-          link.setAttribute('aria-current', 'location');
-        } else {
-          link.removeAttribute('aria-current');
-        }
-      });
-    },
-    { rootMargin: '-40% 0px -60% 0px' },
-  );
-
-  links.forEach(({ dataset }) => {
-    const section = document.getElementById(dataset.navLink ?? '');
-    if (section) observer.observe(section);
-  });
 </script>
