@@ -1,0 +1,53 @@
+---
+import { SITE_NAME } from '@/config/site';
+import Layout from '@/layouts/Layout.astro';
+---
+
+<Layout
+  title={`Page not found | ${SITE_NAME}`}
+  description={`This page does not exist on ${SITE_NAME}.`}
+>
+  <main class="grid min-h-[calc(100dvh-var(--spacing-header))] place-content-center justify-items-center px-5 py-10 text-center sm:px-8">
+    {/* Decorative "404" with an open doorway as the zero. Sized in em, so it scales with the digits. */}
+    <div
+      class="font-serif text-[clamp(8rem,min(26vw,42dvh),22rem)] leading-[0.8] whitespace-nowrap text-brand lining-nums select-none"
+      aria-hidden="true"
+    >
+      4
+      <svg viewBox="0 0 64 100" class="mx-[0.06em] inline-block h-[0.66em] align-baseline">
+        <path class="fill-line" d="M4 100V32a28 28 0 0 1 56 0v68z"></path>
+        <path class="fill-brand" d="M4 100V32A28 28 0 0 1 32 4l8 14v76z"></path>
+        <circle class="fill-bg" cx="34" cy="58" r="2"></circle>
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3"
+          d="M2 98.5h60M4 100V32a28 28 0 0 1 56 0v68"
+        ></path>
+      </svg>
+      4
+    </div>
+
+    <h1 class="mt-8 font-serif text-4xl leading-[1.1] lg:mt-10 lg:text-5xl">
+      This room doesn’t exist
+    </h1>
+    <p class="mt-4 max-w-md text-balance text-muted sm:text-lg">
+      The page you are looking for may have moved, or the link may be wrong.
+    </p>
+
+    <div class="mt-8 flex flex-col gap-4 max-sm:w-full sm:flex-row">
+      <a
+        href="/"
+        class="border border-brand bg-brand px-8 py-3.5 text-xs font-normal tracking-label text-bg uppercase transition-colors duration-300 hover:border-ink hover:bg-ink"
+      >
+        Back to home
+      </a>
+      <a
+        href="/contact"
+        class="border border-brand px-8 py-3.5 text-xs font-normal tracking-label text-brand uppercase transition-colors duration-300 hover:bg-brand hover:text-bg"
+      >
+        Contact us
+      </a>
+    </div>
+  </main>
+</Layout>
