@@ -1,0 +1,161 @@
+---
+import { getImage, Picture } from 'astro:assets';
+import type { Photo } from '@/config/portfolio';
+
+interface Props {
+  title: string;
+  photos: Photo[];
+}
+
+const { title, photos } = Astro.props;
+
+// The full-size version is only downloaded when a photo is opened.
+const items = await Promise.all(
+  photos.map(async ({ image, caption }) => ({
+    image,
+    caption,
+    full: await getImage({ src: image, format: 'webp', width: Math.min(image.width, 1920) }),
+  })),
+);
+---
+
+{/* Without JavaScript each photo is a plain link to its full-size version. */}
+<ul
+  id="gallery"
+  class="mt-8 columns-1 gap-4 sm:columns-2 lg:mt-10 lg:columns-3 lg:gap-6 [&>li]:mb-4 lg:[&>li]:mb-6"
+>
+  {items.map(({ image, caption, full }, index) => (
+    <li class="break-inside-avoid">
+      <a
+        href={full.src}
+        data-astro-prefetch="false"
+        data-caption={caption}
+        class="group block overflow-hidden bg-line"
+      >
+        <Picture
+          src={image}
+          alt={`${caption}, ${title}`}
+          formats={['avif']}
+          fallbackFormat="webp"
+          widths={[400, 640, 960]}
+          sizes="(width >= 1240px) 376px, (width >= 64rem) 30vw, (width >= 40rem) 46vw, 92vw"
+          loading={index === 0 ? 'eager' : 'lazy'}
+          class="h-auto w-full transition-transform duration-700 ease-out group-hover:scale-103"
+        />
+      </a>
+    </li>
+  ))}
+</ul>
+
+<dialog
+  id="lightbox"
+  aria-label={`${title} photos`}
+  class="m-0 h-dvh max-h-none w-screen max-w-none bg-overlay text-on-dark backdrop:bg-overlay open:grid open:grid-rows-[auto_minmax(0,1fr)_auto]"
+>
+  <div class="flex items-center justify-between px-4 py-2 sm:px-6">
+    <p data-count class="text-sm text-on-dark-muted"></p>
+    <button type="button" data-close aria-label="Close" class="lightbox-button -mr-2">
+      <svg viewBox="0 0 24 24" class="lightbox-icon" aria-hidden="true">
+        <path d="M5 5l14 14M19 5L5 19"></path>
+      </svg>
+    </button>
+  </div>
+  <div data-stage class="flex min-h-0 touch-pan-y items-center justify-center px-4 sm:px-20">
+    <img data-photo alt="" class="max-h-full max-w-full" />
+  </div>
+  <div class="flex items-center justify-between gap-4 px-2 py-3 sm:px-4">
+    <button type="button" data-step="-1" aria-label="Previous photo" class="lightbox-button">
+      <svg viewBox="0 0 24 24" class="lightbox-icon" aria-hidden="true">
+        <path d="M15 4l-8 8 8 8"></path>
+      </svg>
+    </button>
+    <p data-caption aria-live="polite" class="text-center"></p>
+    <button type="button" data-step="1" aria-label="Next photo" class="lightbox-button">
+      <svg viewBox="0 0 24 24" class="lightbox-icon" aria-hidden="true">
+        <path d="M9 4l8 8-8 8"></path>
+      </svg>
+    </button>
+  </div>
+</dialog>
+
+<style>
+  @reference '../styles/global.css';
+
+  .lightbox-button {
+    @apply grid size-12 shrink-0 cursor-pointer place-items-center text-on-dark transition-colors duration-300 hover:text-accent-light;
+  }
+
+  .lightbox-icon {
+    @apply size-6 fill-none stroke-current stroke-[1.5];
+  }
+
+  /* Stop the page behind the open lightbox from scrolling. */
+  :global(html:has(#lightbox[open])) {
+    overflow: hidden;
+  }
+</style>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('#gallery a')];
+  const dialog = document.querySelector<HTMLDialogElement>('#lightbox');
+  const stage = dialog?.querySelector<HTMLElement>('[data-stage]');
+  const photo = dialog?.querySelector<HTMLImageElement>('[data-photo]');
+  const caption = dialog?.querySelector<HTMLElement>('[data-caption]');
+  const count = dialog?.querySelector<HTMLElement>('[data-count]');
+
+  if (links.length && dialog && stage && photo && caption && count) {
+    let current = 0;
+
+    const show = (index: number) => {
+      current = (index + links.length) % links.length;
+      const { href, dataset } = links[current];
+      // Cleared first, so the previous photo is not shown under the new caption while loading.
+      photo.removeAttribute('src');
+      photo.alt = dataset.caption ?? '';
+      photo.src = href;
+      caption.textContent = dataset.caption ?? '';
+      count.textContent = `${current + 1} / ${links.length}`;
+    };
+
+    links.forEach((link, index) => {
+      link.addEventListener('click', (event) => {
+        // Leave "open in a new tab" clicks to the browser.
+        if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        show(index);
+        dialog.showModal();
+      });
+    });
+
+    dialog.addEventListener('click', ({ target }) => {
+      if (!(target instanceof Element)) return;
+      const step = target.closest<HTMLElement>('[data-step]')?.dataset.step;
+      if (step) show(current + Number(step));
+      else if (target === stage || target.closest('[data-close]')) dialog.close();
+    });
+
+    dialog.addEventListener('keydown', ({ key }) => {
+      if (key === 'ArrowLeft') show(current - 1);
+      if (key === 'ArrowRight') show(current + 1);
+    });
+
+    // Return to the last viewed photo, not the one first opened.
+    dialog.addEventListener('close', () => links[current].focus());
+
+    // Swipe left or right on touch screens; a second finger means zooming.
+    let startX: number | undefined;
+    stage.addEventListener(
+      'touchstart',
+      ({ touches }) => {
+        startX = touches.length === 1 ? touches[0].clientX : undefined;
+      },
+      { passive: true },
+    );
+    stage.addEventListener('touchend', ({ changedTouches }) => {
+      if (startX === undefined) return;
+      const distance = changedTouches[0].clientX - startX;
+      startX = undefined;
+      if (Math.abs(distance) > 50) show(current + (distance < 0 ? 1 : -1));
+    });
+  }
+</script>
