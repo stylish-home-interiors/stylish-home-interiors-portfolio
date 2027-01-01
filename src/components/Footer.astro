@@ -1,0 +1,13 @@
+---
+import { SITE_NAME } from '@/config/site';
+
+// Set when the site is built.
+const year = new Date().getFullYear();
+---
+
+{/* `sticky top-full` keeps the footer at the bottom of the screen on short pages. The side padding clears the WhatsApp button. */}
+<footer class="sticky top-full border-t border-line px-20 py-6 text-center text-xs text-muted sm:text-sm">
+  <p>
+    &copy; {year} {SITE_NAME}. <span class="inline-block">All rights reserved.</span>
+  </p>
+</footer>

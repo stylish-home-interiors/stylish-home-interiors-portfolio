@@ -1,0 +1,82 @@
+---
+import type { GetStaticPaths } from 'astro';
+import PhotoGallery from '@/components/PhotoGallery.astro';
+import PortfolioCard from '@/components/PortfolioCard.astro';
+import { PORTFOLIO, type PortfolioPage } from '@/config/portfolio';
+import { SITE_NAME } from '@/config/site';
+import Layout from '@/layouts/Layout.astro';
+
+type Props = {
+  page: PortfolioPage;
+  parents: PortfolioPage[];
+};
+
+/** One route for every level: /portfolio, its sections, their styles and the clients. */
+export const getStaticPaths = (() => {
+  const toPaths = (
+    page: PortfolioPage,
+    parents: PortfolioPage[],
+  ): { params: { path?: string }; props: Props }[] => [
+    {
+      params: { path: page.href.replace(/^\/portfolio\/?/, '') || undefined },
+      props: { page, parents },
+    },
+    ...page.children.flatMap((child) => toPaths(child, [...parents, page])),
+  ];
+  return toPaths(PORTFOLIO, []);
+}) satisfies GetStaticPaths;
+
+const { page, parents } = Astro.props;
+const { title, children, photos } = page;
+
+// e.g. "Mr. Girish, Traditional, Residential, Portfolio"
+const trail = [page, ...parents.toReversed()].map((item) => item.title).join(', ');
+---
+
+<Layout
+  title={`${trail} | ${SITE_NAME}`}
+  description={
+    parents.length
+      ? `${title} interior design projects by ${SITE_NAME}.`
+      : `Residential and commercial interior design projects by ${SITE_NAME}.`
+  }
+>
+  <main class="mx-auto max-w-site px-5 py-8 sm:px-8 sm:py-10 lg:py-12">
+    <header class="text-center">
+      {parents.length > 0 && (
+        <nav aria-label="Breadcrumb">
+          <ol class="flex flex-wrap justify-center text-sm font-normal text-muted">
+            {parents.map((parent) => (
+              <li class="after:mx-2 after:text-icon after:content-['/'] last:after:hidden">
+                <a
+                  href={parent.href}
+                  class="inline-block py-1 transition-colors duration-300 hover:text-brand"
+                >
+                  {parent.title}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+      <h1 class="mt-1 font-serif text-4xl leading-[1.1] lg:text-5xl">{title}</h1>
+    </header>
+
+    {children.length > 0 && (
+      <ul
+        class:list={[
+          'mt-8 grid gap-x-8 gap-y-10 lg:mt-10',
+          children.length > 1 ? 'sm:grid-cols-2' : 'mx-auto max-w-2xl',
+        ]}
+      >
+        {children.map((child, index) => (
+          <li>
+            <PortfolioCard page={child} eager={index < 2} />
+          </li>
+        ))}
+      </ul>
+    )}
+
+    {photos.length > 0 && <PhotoGallery title={title} photos={photos} />}
+  </main>
+</Layout>
