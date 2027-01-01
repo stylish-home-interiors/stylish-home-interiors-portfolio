@@ -1,13 +1,50 @@
 ---
+import { SITE_NAME } from '@/config/site';
+
+// Web3Forms keys are meant to be public: this one ends up in the page's HTML.
+const accessKey = import.meta.env.PUBLIC_WEB3FORMS_ACCESS_KEY;
+
+if (!accessKey) {
+  console.warn(
+    'PUBLIC_WEB3FORMS_ACCESS_KEY is not set, so the contact form cannot send enquiries.',
+  );
+}
+
+// `title` is the hint browsers show when a value does not match `pattern`.
 const FIELDS = [
   { name: 'name', label: 'Full name', type: 'text', autocomplete: 'name' },
-  { name: 'email', label: 'Email', type: 'email', autocomplete: 'email' },
-  { name: 'mobile', label: 'Mobile number', type: 'tel', autocomplete: 'tel-national' },
+  {
+    name: 'email',
+    label: 'Email',
+    type: 'email',
+    autocomplete: 'email',
+    pattern: '[^@\\s]+@[^@\\s]+\\.[^@\\s]+',
+    title: 'Enter an email address like name@example.com',
+  },
+  {
+    name: 'mobile',
+    label: 'Mobile number',
+    type: 'tel',
+    autocomplete: 'tel-national',
+    inputmode: 'numeric',
+    pattern: '[0-9]{10}',
+    title: 'Enter a 10-digit mobile number, without the country code',
+  },
 ] as const;
 ---
 
-<form class="grid content-start gap-5">
-  {FIELDS.map(({ name, label, type, autocomplete }) => (
+{/* The script below sends the form in place. Without JavaScript it posts to Web3Forms' own thank-you page. */}
+<form
+  id="contact-form"
+  action="https://api.web3forms.com/submit"
+  method="POST"
+  class="grid content-start gap-5"
+>
+  <input type="hidden" name="access_key" value={accessKey} />
+  <input type="hidden" name="subject" value={`New enquiry from the ${SITE_NAME} website`} />
+  {/* Spam trap: people never see this checkbox, but bots tick it. */}
+  <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" />
+  {FIELDS.map(({ name, label, ...attributes }) => (
     <div class="group">
       <label
         for={`contact-${name}`}
@@ -19,18 +56,66 @@ const FIELDS = [
       <input
         id={`contact-${name}`}
         name={name}
-        type={type}
-        autocomplete={autocomplete}
+        {...attributes}
         required
         class="h-10 w-full rounded-none border-b border-icon bg-transparent pb-px text-base text-ink caret-brand outline-hidden transition-colors duration-300 autofill:shadow-[inset_0_0_0_100px_var(--color-bg)] autofill:[-webkit-text-fill-color:var(--color-ink)] hover:border-brand focus:border-b-2 focus:border-brand focus:pb-0"
       />
     </div>
   ))}
-  {/* TODO: change to type="submit" once sending is set up. Until then the button does nothing. */}
   <button
-    type="button"
-    class="mt-1 w-full cursor-pointer bg-brand px-10 py-3.5 text-xs font-normal tracking-label text-bg uppercase transition-colors duration-300 hover:bg-ink sm:w-auto sm:justify-self-start"
+    type="submit"
+    class="mt-1 w-full cursor-pointer bg-brand px-10 py-3.5 text-xs font-normal tracking-label text-bg uppercase transition-colors duration-300 hover:bg-ink disabled:cursor-wait disabled:opacity-60 sm:w-auto sm:justify-self-start"
   >
     Submit
   </button>
+  <p data-status role="status" class="text-sm font-normal empty:hidden"></p>
 </form>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#contact-form');
+  const button = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+  const status = form?.querySelector<HTMLElement>('[data-status]');
+
+  // Only digits can be entered as a mobile number; spaces and symbols are dropped as they are typed or pasted.
+  const mobile = form?.querySelector<HTMLInputElement>('#contact-mobile');
+  mobile?.addEventListener('input', () => {
+    const digits = mobile.value.replace(/\D/g, '');
+    if (digits !== mobile.value) mobile.value = digits;
+  });
+
+  async function send(form: HTMLFormElement) {
+    const data = new FormData(form);
+    if (!data.get('access_key')) throw new Error('The Web3Forms access key is not set');
+
+    const response = await fetch(form.action, {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body: data,
+      signal: AbortSignal.timeout(20_000),
+    });
+    const result: { success?: boolean } = await response.json();
+    if (!response.ok || !result.success) throw new Error(`Web3Forms replied ${response.status}`);
+  }
+
+  if (form && button && status) {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      button.textContent = 'Sending…';
+      status.textContent = '';
+
+      try {
+        await send(form);
+        form.reset();
+        status.textContent = 'Thank you! We have received your details and will contact you soon.';
+      } catch (error) {
+        console.error(error);
+        status.textContent =
+          'Sorry, we could not send your details. Please call or email us instead.';
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Submit';
+      }
+    });
+  }
+</script>

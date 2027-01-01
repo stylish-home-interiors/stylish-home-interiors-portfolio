@@ -34,6 +34,7 @@
   --color-bg: light-dark(#f2e9da, #141312);
   --color-brand: light-dark(#26432b, #9dbfa3); /* logo green */
   --color-accent: light-dark(#8a7a63, #b9a888);
+  --color-highlight: light-dark(#b0441c, #e8956d); /* terracotta, for one key phrase */
   --color-icon: light-dark(#7d7566, #a39e96);
   --color-placeholder: light-dark(#eeeeee, #262422);
 

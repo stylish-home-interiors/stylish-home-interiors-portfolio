@@ -10,13 +10,12 @@ import Layout from '@/layouts/Layout.astro';
   description={`Meet Sandeep Doddamani, the interior designer at ${SITE_NAME}, with over 4 years of experience in residential and commercial interiors.`}
 >
   <main class="mx-auto grid max-w-5xl content-center gap-8 px-5 py-8 sm:px-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-center lg:min-h-[calc(100dvh-var(--spacing-header))] lg:gap-16 lg:py-6">
-    {/* The photo is 437px wide, so it is never shown much larger than that. */}
     <div class="mx-auto w-full max-w-sm max-md:text-center">
       <Picture
         src={portrait}
         alt="Sandeep Doddamani in a navy suit, white shirt and patterned tie"
         formats={['avif', 'webp']}
-        widths={[320, 437]}
+        widths={[360, 540, 768, 1004]}
         sizes="(width >= 64rem) 358px, (width >= 48rem) 36vw, min(24rem, 92vw)"
         priority
         class="aspect-4/5 w-full object-cover object-top"
@@ -28,10 +27,10 @@ import Layout from '@/layouts/Layout.astro';
     <div class="grid gap-5 [&_strong]:font-medium [&_strong]:text-brand">
       <p>
         I am Sandeep Doddamani, a passionate and creative Interior Designer with over{' '}
-        <strong>4 years of professional experience</strong> in residential and commercial interior
-        design. I believe that great design is not just about aesthetics; it is about creating
-        functional, comfortable and thoughtfully planned spaces that reflect individual lifestyles
-        and personalities.
+        <strong class="text-highlight!">4 years of professional experience</strong> in residential
+        and commercial interior design. I believe that great design is not just about aesthetics; it
+        is about creating functional, comfortable and thoughtfully planned spaces that reflect
+        individual lifestyles and personalities.
       </p>
       <p>
         I graduated with a <strong>B.E. in Civil Engineering</strong> from{' '}
