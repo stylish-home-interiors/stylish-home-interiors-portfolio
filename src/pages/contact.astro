@@ -6,7 +6,7 @@ import Layout from '@/layouts/Layout.astro';
 
 const { address, phone, email } = CONTACT;
 
-/** `icon` is the path data of a 24x24 outline icon. */
+/** `icon` is the path data of a 24x24 outline icon. `label` is only read out by screen readers. */
 const DETAILS: { label: string; value: string; icon: string; href?: string }[] = [
   {
     label: 'Address',
@@ -45,7 +45,7 @@ const DETAILS: { label: string; value: string; icon: string; href?: string }[] =
         <dl class="grid gap-5">
           {DETAILS.map(({ label, value, icon, href }) => (
             <div class="grid grid-cols-[auto_1fr] gap-x-4">
-              <dt class="col-span-2 grid grid-cols-subgrid items-center text-sm font-normal text-muted">
+              <dt>
                 <svg
                   viewBox="0 0 24 24"
                   class="size-6 text-brand"
@@ -58,9 +58,9 @@ const DETAILS: { label: string; value: string; icon: string; href?: string }[] =
                 >
                   <path d={icon} />
                 </svg>
-                {label}
+                <span class="sr-only">{label}</span>
               </dt>
-              <dd class="col-start-2 leading-normal wrap-anywhere whitespace-pre-line">
+              <dd class="leading-normal wrap-anywhere whitespace-pre-line">
                 {!value && <span class="text-muted">Coming soon</span>}
                 {value && href && (
                   <a href={href} class="transition-colors duration-300 hover:text-brand">

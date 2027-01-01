@@ -12,26 +12,21 @@ export const SERVICES = ['Space Planning', 'Modular Kitchen', '3D Visualizer'] a
 
 interface ContactDetails {
   phone: string;
-  whatsapp: string;
   email: string;
   address: string;
 }
 
-/**
- * TODO: fill in before launch. Write numbers with the country code, e.g. '+91 ...'.
- * While a value is empty, the contact page shows "Coming soon" for it. The floating
- * WhatsApp button becomes a link once `whatsapp` is set.
- */
+/** `phone` is also the WhatsApp number, so it needs the country code. */
 export const CONTACT: ContactDetails = {
-  phone: '',
-  whatsapp: '',
-  email: '',
-  address: '',
+  phone: '+91 82172 53506',
+  email: 'stylishhoneinteriors2027@gmail.com',
+  address: 'Vento Stays, near KPN Fresh, HRBR Layout,\nBengaluru - 560043, Karnataka, India',
 };
 
-export const WHATSAPP_URL = CONTACT.whatsapp
-  ? `https://wa.me/${CONTACT.whatsapp.replace(/\D/g, '')}`
-  : undefined;
+/** Typed into the visitor's WhatsApp chat for them; they can edit it before sending. */
+const WHATSAPP_MESSAGE = 'Hi, I would like to know more about your services.';
+
+export const WHATSAPP_URL = `https://wa.me/${CONTACT.phone.replace(/\D/g, '')}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
 
 // TODO: replace the Facebook, YouTube and LinkedIn URLs with the real profiles before launch.
 export const SOCIAL_LINKS = [
